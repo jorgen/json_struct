@@ -8585,9 +8585,9 @@ struct TypeHandler<double>
     }
     JS_FP_NONFINITE_DIAG_POP
     // char buf[1/*'-'*/ + (DBL_MAX_10_EXP+1)/*308+1 digits*/ + 1/*'.'*/ + 6/*Default? precision*/ + 1/*\0*/];
-    std::array<char, 32> buf;
+    std::array<char, 32> buf{};
     int size;
-    size = Internal::ft::ryu::to_buffer(d, buf, sizeof(buf));
+    size = Internal::ft::ryu::to_buffer(d, buf.data(), buf.size());
 
     if (size <= 0)
     {
@@ -8628,9 +8628,9 @@ struct TypeHandler<float>
       return;
     }
     JS_FP_NONFINITE_DIAG_POP
-    std::array<char, 16> buf;
+    std::array<char, 16> buf{};
     int size;
-    size = Internal::ft::ryu::to_buffer(f, buf, sizeof(buf));
+    size = Internal::ft::ryu::to_buffer(f, buf.data, buf.size());
     if (size < 0)
     {
       return;
@@ -8663,9 +8663,9 @@ struct TypeHandlerIntType
 
   static inline void from(const T &from_type, Token &token, Serializer &serializer)
   {
-    std::array<char, 40> buf;
+    std::array<char, 40> buf{};
     int digits_truncated;
-    int size = Internal::ft::integer::to_buffer(from_type, buf, sizeof(buf), &digits_truncated);
+    int size = Internal::ft::integer::to_buffer(from_type, buf.data(), buf.size(), &digits_truncated);
     if (size <= 0 || digits_truncated)
     {
       fprintf(stderr, "error serializing int token\n");
