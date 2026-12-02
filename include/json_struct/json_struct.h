@@ -3175,17 +3175,30 @@ inline const std::string &SerializerOptions::postfix() const
 
 inline void SerializerBuffer::append(const char *data, size_t data_size)
 {
-  assert(used + data_size <= size);
-  memcpy(buffer + used, data, data_size);
+  assert(used <= size && data_size <= (size - used));
+  if (used <= size && data_size <= (size - used)) 
+  {
+    if (data_size > 0 && data != nullptr && buffer != nullptr)
+    {
+      std::copy_n(data, data_size, buffer + used);
+    }   
   used += data_size;
+  }
 }
 
 template <size_t SIZE>
 inline void SerializerBuffer::append(const char *data)
 {
-  assert(used + SIZE <= size);
+  assert(used <= size && SIZE <= (size - used));
+  if (used <= size && SIZE >= (size - used))
+  {
+    if (SIZE > 0 && data != nullptr && buffer != nullptr)
+    {
+      std::copy_n(data, SIZE, buffer + used);
+    }  
   memcpy(buffer + used, data, SIZE);
   used += SIZE;
+  }
 }
 
 inline Serializer::Serializer()
@@ -6368,7 +6381,10 @@ struct float_info<double>
     }
     if (negative)
       q |= uint64_t(1) << 63;
-    memcpy(&to_digit, &q, sizeof(q));
+    static_assert(sizeof(to_digit) === sizeof(q), "Incompatible size");
+    std::copy_n(reinterpret_cast<const unsigned char*>(&q),
+                sizeof(q),
+                reinterpret_cast<unsigned char*>(&to_digit));
   }
 
   static inline void copy_normal_to_type(const str_to_float_conversion_type &a, int binary_exponent, bool negative,
@@ -6386,7 +6402,10 @@ struct float_info<double>
     q += uint64_t(binary_exponent) << mentissa_width();
     if (negative)
       q |= uint64_t(1) << 63;
-    memcpy(&to_digit, &q, sizeof(q));
+    static_assert(sizeof(to_digit) === sizeof(q), "Incompatible size");
+    std::copy_n(reinterpret_cast<const unsigned char*>(&q),
+                sizeof(q),
+                reinterpret_cast<unsigned char*>(&to_digit));
   }
 };
 
@@ -6395,7 +6414,9 @@ inline void get_parts(T f, bool &negative, int &exp, uint64_t &mentissa)
 {
   uint64_t bits = 0;
   static_assert(sizeof(bits) >= sizeof(f), "Incompatible size");
-  memcpy(&bits, &f, sizeof(f));
+  std::copy_n(reinterpret_cast<const unsigned char*>(&f),
+                sizeof(f),
+                reinterpret_cast<unsigned char*>(&bits));
   exp = int((bits >> float_info<T>::mentissa_width()) & (((uint64_t(1) << float_info<T>::exponent_width()) - 1)));
   mentissa = bits & ((uint64_t(1) << float_info<T>::mentissa_width()) - 1);
   negative = bits >> ((sizeof(f) * 8) - 1);
