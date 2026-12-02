@@ -6413,7 +6413,7 @@ template <typename T>
 inline void get_parts(T f, bool &negative, int &exp, uint64_t &mentissa)
 {
   uint64_t bits = 0;
-  static_assert(sizeof(bits) == sizeof(f), "Incompatible size");
+  static_assert(sizeof(bits) >= sizeof(f), "Incompatible size");
   std::copy_n(reinterpret_cast<const unsigned char*>(&f),
                 sizeof(f),
                 reinterpret_cast<unsigned char*>(&bits));
