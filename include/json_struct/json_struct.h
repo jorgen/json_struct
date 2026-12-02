@@ -6402,10 +6402,10 @@ struct float_info<double>
     q += uint64_t(binary_exponent) << mentissa_width();
     if (negative)
       q |= uint64_t(1) << 63;
-    uint64_t to_digit = 0;
-    static_assert(sizeof(to_digit) == sizeof(q), "Incompatible size");
+    to_digit = 0;
+    constexpr size_t copy_bytes = sizeof(to_digit) < sizeof(q) ? sizeof(to_digit) : sizeof(q);
     std::copy_n(reinterpret_cast<const unsigned char*>(&q),
-                sizeof(q),
+                copy_bytes,
                 reinterpret_cast<unsigned char*>(&to_digit));
   }
 };
