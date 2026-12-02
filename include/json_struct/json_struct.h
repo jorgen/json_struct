@@ -6381,7 +6381,7 @@ struct float_info<double>
     }
     if (negative)
       q |= uint64_t(1) << 63;
-    static_assert(sizeof(to_digit) === sizeof(q), "Incompatible size");
+    static_assert(sizeof(to_digit) == sizeof(q), "Incompatible size");
     std::copy_n(reinterpret_cast<const unsigned char*>(&q),
                 sizeof(q),
                 reinterpret_cast<unsigned char*>(&to_digit));
@@ -6402,7 +6402,7 @@ struct float_info<double>
     q += uint64_t(binary_exponent) << mentissa_width();
     if (negative)
       q |= uint64_t(1) << 63;
-    static_assert(sizeof(to_digit) === sizeof(q), "Incompatible size");
+    static_assert(sizeof(to_digit) == sizeof(q), "Incompatible size");
     std::copy_n(reinterpret_cast<const unsigned char*>(&q),
                 sizeof(q),
                 reinterpret_cast<unsigned char*>(&to_digit));
@@ -6413,7 +6413,7 @@ template <typename T>
 inline void get_parts(T f, bool &negative, int &exp, uint64_t &mentissa)
 {
   uint64_t bits = 0;
-  static_assert(sizeof(bits) >= sizeof(f), "Incompatible size");
+  static_assert(sizeof(bits) == sizeof(f), "Incompatible size");
   std::copy_n(reinterpret_cast<const unsigned char*>(&f),
                 sizeof(f),
                 reinterpret_cast<unsigned char*>(&bits));
