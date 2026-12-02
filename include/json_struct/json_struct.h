@@ -124,6 +124,7 @@
 #include <stdlib.h>
 #include <string>
 #include <vector>
+#include <array>
 
 #ifdef _MSC_VER
 #include <intrin.h>
@@ -8584,9 +8585,9 @@ struct TypeHandler<double>
     }
     JS_FP_NONFINITE_DIAG_POP
     // char buf[1/*'-'*/ + (DBL_MAX_10_EXP+1)/*308+1 digits*/ + 1/*'.'*/ + 6/*Default? precision*/ + 1/*\0*/];
-    char buf[32];
+    std::array<char, 32> buf{};
     int size;
-    size = Internal::ft::ryu::to_buffer(d, buf, sizeof(buf));
+    size = Internal::ft::ryu::to_buffer(d, buf.data(), static_cast<int>(buf.size()));
 
     if (size <= 0)
     {
@@ -8594,8 +8595,8 @@ struct TypeHandler<double>
     }
 
     token.value_type = Type::Number;
-    token.value.data = buf;
-    token.value.size = size_t(size);
+    token.value.data = buf.data();
+    token.value.size = (size > 0) ? static_cast<size_t>(size) : 0;
     serializer.write(token);
   }
 };
@@ -8627,17 +8628,17 @@ struct TypeHandler<float>
       return;
     }
     JS_FP_NONFINITE_DIAG_POP
-    char buf[16];
+    std::array<char, 16> buf{};
     int size;
-    size = Internal::ft::ryu::to_buffer(f, buf, sizeof(buf));
+    size = Internal::ft::ryu::to_buffer(f, buf.data(), static_cast<int>(buf.size()));
     if (size < 0)
     {
       return;
     }
 
     token.value_type = Type::Number;
-    token.value.data = buf;
-    token.value.size = size_t(size);
+    token.value.data = buf.data();
+    token.value.size = (size > 0) ? static_cast<size_t>(size) : 0;
     serializer.write(token);
   }
 };
@@ -8662,9 +8663,9 @@ struct TypeHandlerIntType
 
   static inline void from(const T &from_type, Token &token, Serializer &serializer)
   {
-    char buf[40];
+    std::array<char, 40> buf{};
     int digits_truncated;
-    int size = Internal::ft::integer::to_buffer(from_type, buf, sizeof(buf), &digits_truncated);
+    int size = Internal::ft::integer::to_buffer(from_type, buf.data(), static_cast<int>(buf.size()), &digits_truncated);
     if (size <= 0 || digits_truncated)
     {
       fprintf(stderr, "error serializing int token\n");
@@ -8672,8 +8673,8 @@ struct TypeHandlerIntType
     }
 
     token.value_type = Type::Number;
-    token.value.data = buf;
-    token.value.size = size_t(size);
+    token.value.data = buf.data();
+    token.value.size = (size > 0) ? static_cast<size_t>(size) : 0;
     serializer.write(token);
   }
 };
