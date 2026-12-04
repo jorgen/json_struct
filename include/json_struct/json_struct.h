@@ -4924,13 +4924,14 @@ namespace Internal
 template <typename T>
 struct HasJsonStructFunctionContainer
 {
+  typedef char yes[1];
+  typedef char no[2];
+
   template <typename C>
-  static constexpr std::true_type test_in_base(typename C::template JsonStructFunctionContainer<C> *);
+  static constexpr yes &test_in_base(typename C::template JsonStructBase<C> *);
 
   template <typename>
-  static constexpr std::false_type test_in_base(...);
-
-  static constexpr const bool value = decltype(test_in_base<T>(nullptr))::value;
+  static constexpr no &test_in_base(...);
 };
 
 template <typename JS_BASE_CONTAINER_STRUCT_T, typename JS_CONTAINER_STRUCT_T>
