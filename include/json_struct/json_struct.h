@@ -3175,17 +3175,29 @@ inline const std::string &SerializerOptions::postfix() const
 
 inline void SerializerBuffer::append(const char *data, size_t data_size)
 {
-  assert(used + data_size <= size);
-  memcpy(buffer + used, data, data_size);
+  assert(used <= size && data_size <= (size - used));
+  if (used <= size && data_size <= (size - used)) 
+  {
+    if (data_size > 0 && data != nullptr && buffer != nullptr)
+    {
+      std::copy_n(data, data_size, buffer + used);
+    }   
   used += data_size;
+  }
 }
 
 template <size_t SIZE>
 inline void SerializerBuffer::append(const char *data)
 {
-  assert(used + SIZE <= size);
-  memcpy(buffer + used, data, SIZE);
+  assert(used <= size && SIZE <= (size - used));
+  if (used <= size && SIZE >= (size - used))
+  {
+    if (SIZE > 0 && data != nullptr && buffer != nullptr)
+    {
+      std::copy_n(data, SIZE, buffer + used);
+    }  
   used += SIZE;
+  }
 }
 
 inline Serializer::Serializer()
@@ -6397,7 +6409,7 @@ inline void get_parts(T f, bool &negative, int &exp, uint64_t &mentissa)
   static_assert(sizeof(bits) >= sizeof(f), "Incompatible size");
   memcpy(&bits, &f, sizeof(f));
   exp = int((bits >> float_info<T>::mentissa_width()) & (((uint64_t(1) << float_info<T>::exponent_width()) - 1)));
-  mentissa = bits & ((uint64_t(1) << float_info<T>::mentissa_width()) - 1);
+  mentissa = bits & ((uint64_t(1) << float_info<T>::mentissa_width()) -1);
   negative = bits >> ((sizeof(f) * 8) - 1);
 }
 
