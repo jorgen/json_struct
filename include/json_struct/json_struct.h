@@ -6414,7 +6414,7 @@ inline void get_parts(T f, bool &negative, int &exp, uint64_t &mentissa)
   memcpy(&bits, &f, sizeof(f));
   exp = int((bits >> float_info<T>::mentissa_width()) & (((uint64_t(1) << float_info<T>::exponent_width()) - 1)));
   mentissa = bits & ((uint64_t(1) << float_info<T>::mentissa_width()) -1);
-  negative = bit >> ((sizeof(f) * 8) - 1);
+  negative = bits >> ((sizeof(f) * 8) - 1);
 }
 
 template <typename T>
