@@ -4011,8 +4011,7 @@ struct HasJsonStructBase
 template <typename JS_BASE_STRUCT_T, typename JS_OBJECT_T>
 struct JsonStructBaseDummy
 {
-  static_assert(sizeof(HasJsonStructBase<JS_OBJECT_T>::template test_in_base<JS_OBJECT_T>(nullptr)) ==
-                  sizeof(typename HasJsonStructBase<JS_OBJECT_T>::value),
+  static_assert(HasJsonStructBase<JS_OBJECT_T>::value,
                 "Missing JS_OBJECT JS_OBJECT_EXTERNAL or TypeHandler specialisation\n");
   using TT = decltype(JS_OBJECT_T::template JsonStructBase<JS_OBJECT_T>::js_static_meta_data_info());
   using ST = decltype(JS_OBJECT_T::template JsonStructBase<JS_OBJECT_T>::js_static_meta_super_info());
@@ -9926,8 +9925,7 @@ struct Map
   template <typename T>
   JS::Error setValue(JS::ParseContext &parseContext, const T &value)
   {
-    static_assert(sizeof(JS::Internal::HasJsonStructBase<T>::template test_in_base<T>(nullptr)) ==
-                    sizeof(typename JS::Internal::HasJsonStructBase<T>::value),
+    static_assert(JS::Internal::HasJsonStructBase<T>::value,
                   "Not a Json Object type\n");
     std::string obj = JS::serializeStruct(value);
     parseContext.tokenizer.resetData(obj.data(), obj.size(), 0);
