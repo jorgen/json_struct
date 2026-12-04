@@ -123,6 +123,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #ifdef _MSC_VER
@@ -3833,16 +3834,13 @@ static inline size_t findFirstChildWithData(const std::vector<JsonMeta> &meta_ve
 template <typename T>
 struct IsOptionalType
 {
-  typedef char yes[1];
-  typedef char no[2];
-
   template <typename C>
-  static constexpr yes &test_in_optional(typename C::IsOptionalType *);
+  static constexpr std::true_type test_in_optional(typename C::IsOptionalType *);
 
   template <typename>
-  static constexpr no &test_in_optional(...);
+  static constexpr std::false_type test_in_optional(...);
 
-  static constexpr const bool value = sizeof(test_in_optional<T>(0)) == sizeof(yes);
+  static constexpr const bool value = decltype(test_in_optional<T>(nullptr))::value;
 };
 
 /// \private
@@ -4001,21 +3999,19 @@ namespace Internal
 template <typename T>
 struct HasJsonStructBase
 {
-  typedef char yes[1];
-  typedef char no[2];
-
   template <typename C>
-  static constexpr yes &test_in_base(typename C::template JsonStructBase<C> *);
+  static constexpr std::true_type test_in_base(typename C::template JsonStructBase<C> *);
 
   template <typename>
-  static constexpr no &test_in_base(...);
+  static constexpr std::false_type test_in_base(...);
+  
+  static constexpr const bool value = decltype(test_in_base<T>(nullptr))::value;
 };
 
 template <typename JS_BASE_STRUCT_T, typename JS_OBJECT_T>
 struct JsonStructBaseDummy
 {
-  static_assert(sizeof(HasJsonStructBase<JS_OBJECT_T>::template test_in_base<JS_OBJECT_T>(nullptr)) ==
-                  sizeof(typename HasJsonStructBase<JS_OBJECT_T>::yes),
+  static_assert(HasJsonStructBase<JS_OBJECT_T>::value,
                 "Missing JS_OBJECT JS_OBJECT_EXTERNAL or TypeHandler specialisation\n");
   using TT = decltype(JS_OBJECT_T::template JsonStructBase<JS_OBJECT_T>::js_static_meta_data_info());
   using ST = decltype(JS_OBJECT_T::template JsonStructBase<JS_OBJECT_T>::js_static_meta_super_info());
@@ -4927,14 +4923,13 @@ namespace Internal
 template <typename T>
 struct HasJsonStructFunctionContainer
 {
-  typedef char yes[1];
-  typedef char no[2];
-
   template <typename C>
-  static constexpr yes &test_in_base(typename C::template JsonStructFunctionContainer<C> *);
+  static constexpr std::true_type test_in_base(typename C::template JsonStructBase<C> *);
 
   template <typename>
-  static constexpr no &test_in_base(...);
+  static constexpr std::false_type test_in_base(...);
+
+  static constexpr const bool value = decltype(test_in_base<T>(nullptr))::value;
 };
 
 template <typename JS_BASE_CONTAINER_STRUCT_T, typename JS_CONTAINER_STRUCT_T>
@@ -9930,8 +9925,7 @@ struct Map
   template <typename T>
   JS::Error setValue(JS::ParseContext &parseContext, const T &value)
   {
-    static_assert(sizeof(JS::Internal::HasJsonStructBase<T>::template test_in_base<T>(nullptr)) ==
-                    sizeof(typename JS::Internal::HasJsonStructBase<T>::yes),
+    static_assert(JS::Internal::HasJsonStructBase<T>::value,
                   "Not a Json Object type\n");
     std::string obj = JS::serializeStruct(value);
     parseContext.tokenizer.resetData(obj.data(), obj.size(), 0);
