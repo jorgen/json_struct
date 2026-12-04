@@ -6380,10 +6380,7 @@ struct float_info<double>
     }
     if (negative)
       q |= uint64_t(1) << 63;
-    static_assert(sizeof(to_digit) == sizeof(q), "Incompatible size");
-    std::copy_n(reinterpret_cast<const unsigned char*>(&q),
-                sizeof(q),
-                reinterpret_cast<unsigned char*>(&to_digit));
+    memcpy(&to_digit, &q, sizeof(q));
   }
 
   static inline void copy_normal_to_type(const str_to_float_conversion_type &a, int binary_exponent, bool negative,
