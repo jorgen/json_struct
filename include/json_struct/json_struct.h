@@ -123,6 +123,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #ifdef _MSC_VER
@@ -3833,16 +3834,13 @@ static inline size_t findFirstChildWithData(const std::vector<JsonMeta> &meta_ve
 template <typename T>
 struct IsOptionalType
 {
-  typedef char yes[1];
-  typedef char no[2];
-
   template <typename C>
-  static constexpr yes &test_in_optional(typename C::IsOptionalType *);
+  static constexpr std::true_type test_in_optional(typename C::IsOptionalType *);
 
   template <typename>
-  static constexpr no &test_in_optional(...);
+  static constexpr std::false_type test_in_optional(...);
 
-  static constexpr const bool value = sizeof(test_in_optional<T>(0)) == sizeof(yes);
+  static constexpr const bool value = decltype(test_in_optional<T>(nullptr))::value;
 };
 
 /// \private
