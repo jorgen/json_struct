@@ -3177,12 +3177,15 @@ inline const std::string &SerializerOptions::postfix() const
 
 inline void SerializerBuffer::append(const char *data, size_t data_size)
 {
-  if (data_size == 0 || data == nullptr)
-  {  
-     return;
-  } 
-  std::copy_n(data, data + data_size, buffer + used);
+  assert(used <= size && data_size <= (size - used));
+  if (used <= size && data_size <= (size - used)) 
+  {
+    if (data_size > 0 && data != nullptr && buffer != nullptr)
+    {
+      std::copy_n(data, data_size, buffer + used);
+    }   
   used += data_size;
+  }
 }
 
 template <size_t SIZE>
