@@ -3180,11 +3180,7 @@ inline void SerializerBuffer::append(const char *data, size_t data_size)
   if (data_size == 0 || data == nullptr)
     return;
 
-  ensureSize(data_size);
-
-  if (used + data_size <= capacity ))
-  {
-    std::copy(data, data_size, buffer + used)
+  std::copy(data, data + data_size, buffer + used)
   }
   used += data_size;
 }
