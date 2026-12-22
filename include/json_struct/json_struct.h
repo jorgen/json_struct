@@ -3184,7 +3184,7 @@ inline void SerializerBuffer::append(const char *data, size_t data_size)
 
   if (used + data_size <= capacity ))
   {
-    std::copy_n(data, data_size, buffer + used)
+    std::copy(data, data_size, buffer + used)
   }
   used += data_size;
 }
