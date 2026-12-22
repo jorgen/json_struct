@@ -3181,7 +3181,7 @@ inline void SerializerBuffer::append(const char *data, size_t data_size)
   {  
      return;
   } 
-  std::copy_n(data, data + data_size, buffer.begin() + used);
+  std::copy_n(data, data + data_size, buffer + used);
   used += data_size;
 }
 
