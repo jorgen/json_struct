@@ -124,6 +124,8 @@
 #include <stdlib.h>
 #include <string>
 #include <vector>
+#include <cassert>
+#include <stdexcept>
 
 #ifdef _MSC_VER
 #include <intrin.h>
@@ -3175,9 +3177,15 @@ inline const std::string &SerializerOptions::postfix() const
 
 inline void SerializerBuffer::append(const char *data, size_t data_size)
 {
-  assert(used + data_size <= size);
-  memcpy(buffer + used, data, data_size);
+  assert(used <= size && data_size <= (size - used));
+  if (used <= size && data_size <= (size - used)) 
+  {
+    if (data_size > 0 && data != nullptr && buffer != nullptr)
+    {
+      std::copy_n(data, data_size, buffer + used);
+    }   
   used += data_size;
+  }
 }
 
 template <size_t SIZE>
